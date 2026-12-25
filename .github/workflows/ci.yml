@@ -14,3 +14,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Backlot builds from the full lab, which this repo alone does not hold: only the board's image is built here.
+      - run: docker compose config --quiet
+      - run: docker build -t showrunner:ci .

@@ -1,0 +1,26 @@
+# docker compose up --build   then open http://127.0.0.1:8080
+# Builds Backlot from the lab root (its gears sit next to it), so run it from a full lab checkout.
+# SERIES_DIR is the Puntata folder Backlot reads, mounted read-only: the invented demo series by default.
+services:
+  backlot:
+    build:
+      context: ..
+      dockerfile: backlot/Dockerfile
+    entrypoint: ["uv", "run", "--frozen", "--no-dev", "backlot", "serve",
+                 "--host", "0.0.0.0", "--lab", "/lab", "--runs", "/runs", "--series", "${SERIES:-low-signal}"]
+    volumes:
+      - ${SERIES_DIR:-../backlot/demo/lab/puntata}:/lab/puntata:ro
+      - runs:/runs
+    # No ports: Backlot has no authentication, only the board reaches it.
+
+  showrunner:
+    build: .
+    depends_on: [backlot]
+    environment:
+      MOVIOLA_URL: ${MOVIOLA_URL:-http://host.docker.internal:8000}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  runs:

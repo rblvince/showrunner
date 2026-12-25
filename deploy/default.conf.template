@@ -1,0 +1,32 @@
+# Rendered by the nginx image's envsubst at start: only ${BACKLOT_URL} and ${MOVIOLA_URL} are set.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+
+    location / {
+        try_files $uri /index.html;
+    }
+
+    # The run's live progress: server-sent events must not be buffered.
+    location = /api/runs/active/events {
+        proxy_pass ${BACKLOT_URL}/runs/active/events;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_read_timeout 1h;
+    }
+
+    location /api/ {
+        proxy_pass ${BACKLOT_URL}/;
+        client_max_body_size 64k;
+    }
+
+    location /moviola/ {
+        limit_except GET { deny all; }
+        proxy_pass ${MOVIOLA_URL}/;
+    }
+}
