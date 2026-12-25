@@ -4,6 +4,7 @@ import { useActiveRun } from '../useActiveRun'
 import { useResource } from '../useResource'
 import { HeaderBoard } from './HeaderBoard'
 import { Notice } from './Notice'
+import { RunProgress } from './RunProgress'
 import { Strip } from './Strip'
 
 export function Board() {
@@ -25,7 +26,7 @@ export function Board() {
       <div className="mt-4 space-y-2">
         {board.error && <Notice tone="error">{board.error}</Notice>}
         {startError && <Notice tone="error">{startError}</Notice>}
-        {active && <Notice>Running the chain on episode {active.episode}.</Notice>}
+        {active && <RunProgress run={active} />}
       </div>
       {board.data && board.data.length === 0 && (
         <Notice>No episodes yet. Add one under the series folder and it appears here.</Notice>

@@ -26,9 +26,26 @@ export interface RunSummary {
   stages: StageResult[]
 }
 
+export interface StageOutcome {
+  stage: string
+  code: number | null // null: skipped after a gate failed
+}
+
 export interface ActiveRun {
   episode: number
   run_id: string
+  stages: string[] // the chain, in order
+  current: string | null // the stage running now
+  finished: StageOutcome[]
+}
+
+export interface ArchiveHit {
+  document_id: number
+  kind: string
+  title: string
+  section: string
+  text: string
+  similarity: number
 }
 
 export interface RunOptions {

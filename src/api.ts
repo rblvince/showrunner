@@ -1,4 +1,4 @@
-import type { ActiveRun, Decision, Episode, NotesView, PlanView, RunOptions, RunSummary, Take } from './types'
+import type { ActiveRun, ArchiveHit, Decision, Episode, NotesView, PlanView, RunOptions, RunSummary, Take } from './types'
 
 const BASE = '/api'
 export const OFFLINE = 'Backlot is not answering. Start it with `uv run backlot serve` in progetti/backlot.'
@@ -42,6 +42,8 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
 const send = <T>(method: string, path: string, body: unknown) =>
   json<T>(path, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
 
+export const EVENTS_URL = `${BASE}/runs/active/events`
+
 export const takeUrl = (n: number, wav: string) => `${BASE}/episodes/${n}/takes/${encodeURIComponent(wav)}`
 
 export const api = {
@@ -60,4 +62,23 @@ export const api = {
   takes: (n: number) => json<Take[]>(`/episodes/${n}/takes`),
   pickTake: (n: number, line: string, take: number) =>
     send<Take[]>('POST', `/episodes/${n}/takes/${encodeURIComponent(line)}/pick`, { take }),
+}
+
+const MOVIOLA = '/moviola'
+export const ARCHIVE_SIZE = 8
+export const MOVIOLA_OFFLINE =
+  'Moviola is not answering. Start its database and API with `docker compose --profile app up` in progetti/moviola.'
+
+/** Moviola's semantic search over the scene archive (Cineteca's films). Read-only, no LLM call. */
+export async function searchArchive(query: string): Promise<ArchiveHit[]> {
+  const params = new URLSearchParams({ q: query, k: String(ARCHIVE_SIZE) })
+  let response: Response
+  try {
+    response = await fetch(`${MOVIOLA}/search?${params.toString()}`)
+  } catch {
+    throw new ApiError(0, MOVIOLA_OFFLINE)
+  }
+  if (!response.ok) throw new ApiError(response.status, response.status >= 500 ? MOVIOLA_OFFLINE : `Moviola answered ${response.status}`)
+  const body = (await response.json()) as { hits?: ArchiveHit[] }
+  return body.hits ?? []
 }

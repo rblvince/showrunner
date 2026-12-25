@@ -6,6 +6,7 @@ import { useActiveRun } from '../useActiveRun'
 import { useResource } from '../useResource'
 import { HeaderBoard } from './HeaderBoard'
 import { Notice } from './Notice'
+import { RunProgress } from './RunProgress'
 import { NotesPanel } from './NotesPanel'
 import { PlanPanel } from './PlanPanel'
 import { ReportView } from './ReportView'
@@ -52,7 +53,7 @@ export function EpisodePage() {
             <div className="w-full max-w-md shrink-0 space-y-4">
               <RunForm busy={active !== null} onRun={run} />
               {startError && <Notice tone="error">{startError}</Notice>}
-              {active && <Notice>Running the chain on episode {active.episode}.</Notice>}
+              {active && <RunProgress run={active} />}
               <h2 className="condensed text-xl font-semibold">Runs</h2>
               {runs.error && <Notice tone="error">{runs.error}</Notice>}
               {runs.data && (
