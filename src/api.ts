@@ -1,4 +1,15 @@
-import type { ActiveRun, ArchiveHit, Decision, Episode, NotesView, PlanView, RunOptions, RunSummary, Take } from './types'
+import type {
+  ActiveRun,
+  ArchiveHit,
+  Decision,
+  DirectionView,
+  Episode,
+  NotesView,
+  PlanView,
+  RunOptions,
+  RunSummary,
+  Take,
+} from './types'
 
 const BASE = '/api'
 export const OFFLINE = 'Backlot is not answering. Start it with `uv run backlot serve` in progetti/backlot.'
@@ -58,6 +69,7 @@ export const api = {
   triage: (n: number, key: string, decision: Decision | null) =>
     send<NotesView>('PUT', `/episodes/${n}/notes/${encodeURIComponent(key)}`, { decision }),
   plan: (n: number) => json<PlanView>(`/episodes/${n}/plan`),
+  direction: (n: number) => json<DirectionView>(`/episodes/${n}/direction`),
   approvePlan: (n: number, approved: boolean) => send<PlanView>('PUT', `/episodes/${n}/plan/approval`, { approved }),
   takes: (n: number) => json<Take[]>(`/episodes/${n}/takes`),
   pickTake: (n: number, line: string, take: number) =>

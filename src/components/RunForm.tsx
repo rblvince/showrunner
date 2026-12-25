@@ -5,10 +5,11 @@ const CHOICES: { key: keyof RunOptions; label: string; note: string }[] = [
   { key: 'gate', label: 'Stop at continuity errors', note: 'Chekhov blocks the rest of the chain.' },
   { key: 'judge', label: "Ask Red Pen's judge", note: 'Sends the script to an outside model.' },
   { key: 'voices', label: 'Record voice takes', note: 'Take Two runs locally and takes minutes.' },
+  { key: 'qc', label: 'Check the newest export', note: 'Local ffmpeg looks for held frames, loudness and the loop seam.' },
 ]
 
 export function RunForm({ busy, onRun }: { busy: boolean; onRun: (options: RunOptions) => void }) {
-  const [options, setOptions] = useState<RunOptions>({ gate: true, judge: false, voices: false })
+  const [options, setOptions] = useState<RunOptions>({ gate: true, judge: false, voices: false, qc: false })
   return (
     <form
       className="rounded-sm bg-board p-4"

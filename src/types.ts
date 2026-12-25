@@ -52,6 +52,7 @@ export interface RunOptions {
   gate: boolean
   judge: boolean
   voices: boolean
+  qc: boolean
 }
 
 export type Decision = 'keep' | 'dismiss'
@@ -100,4 +101,20 @@ export interface Take {
   wav: string
   fits: boolean | null
   picked: boolean
+}
+
+export interface QcSummary {
+  run_id: string
+  ok: boolean | null
+  video: string | null
+  detail: string
+  failed: string[]
+}
+
+/** Regia's direction for an episode: how many shots are locked, and what the latest QC said. */
+export interface DirectionView {
+  found: boolean
+  locked: number
+  total: number
+  qc: QcSummary | null
 }

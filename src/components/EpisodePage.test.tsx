@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { fakeBacklot, notes, plan, run, takes, tuesday } from '../test/backlot'
+import { direction, fakeBacklot, noDirection, notes, plan, run, takes, tuesday } from '../test/backlot'
 import { EpisodePage } from './EpisodePage'
 
 const renderPage = (url = '/episodes/2') =>
@@ -21,10 +21,42 @@ const routes = {
   '/episodes/2/notes': notes,
   '/episodes/2/plan': plan,
   '/episodes/2/takes': takes,
+  '/episodes/2/direction': direction,
   [`/episodes/2/runs/${run.run_id}/reports/critique.json`]: '{"scenes":2,"findings":[]}',
 }
 
 describe('EpisodePage', () => {
+  it('shows how much of the direction is locked, the last QC and a way into Regia', async () => {
+    fakeBacklot(routes)
+    renderPage()
+    const panel = await screen.findByRole('region', { name: 'Direction' })
+    expect(await within(panel).findByText('3 of 18 shots locked')).toBeInTheDocument()
+    expect(within(panel).getByText('The plan stays open until every shot is locked.')).toBeInTheDocument()
+    expect(within(panel).getByText('Last QC failed on EP-002_v004.mp4: held frames')).toBeInTheDocument()
+    const link = within(panel).getByRole('link', { name: 'Open in Regia' })
+    expect(link).toHaveAttribute('href', 'http://localhost:5180')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('invites to direct in Regia when there is no direction yet', async () => {
+    fakeBacklot({ ...routes, '/episodes/2/direction': noDirection })
+    renderPage()
+    const panel = await screen.findByRole('region', { name: 'Direction' })
+    expect(await within(panel).findByText(/No direction yet/)).toBeInTheDocument()
+    expect(within(panel).getByText('No QC yet.')).toBeInTheDocument()
+  })
+
+  it('can run the QC with the chain', async () => {
+    const fetchMock = fakeBacklot({ ...routes, 'POST /episodes/2/runs': { episode: 2, run_id: 'r2' } })
+    renderPage()
+    await userEvent.click(await screen.findByLabelText(/Check the newest export/))
+    const form = screen.getByRole('group', { name: 'Run the chain' }).closest('form')!
+    await userEvent.click(form.querySelector('button[type=submit]')!)
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ qc: true })
+  })
+
   it('lists past runs with what each stage did', async () => {
     fakeBacklot(routes)
     renderPage()
@@ -57,7 +89,7 @@ describe('EpisodePage', () => {
     const form = screen.getByRole('group', { name: 'Run the chain' }).closest('form')!
     await userEvent.click(form.querySelector('button[type=submit]')!)
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
-    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ gate: false, judge: true, voices: false })
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ gate: false, judge: true, voices: false, qc: false })
   })
 
   it('approving the shot plan moves the strip on', async () => {

@@ -14,7 +14,7 @@ export function Board() {
 
   const run = (n: number) => {
     setStartError(undefined)
-    api.startRun(n, { gate: true, judge: false, voices: false }).then(refresh, (e: Error) => setStartError(e.message))
+    api.startRun(n, { gate: true, judge: false, voices: false, qc: false }).then(refresh, (e: Error) => setStartError(e.message))
   }
 
   return (

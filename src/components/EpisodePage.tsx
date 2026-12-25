@@ -4,6 +4,7 @@ import { api } from '../api'
 import type { RunOptions } from '../types'
 import { useActiveRun } from '../useActiveRun'
 import { useResource } from '../useResource'
+import { DirectionPanel } from './DirectionPanel'
 import { HeaderBoard } from './HeaderBoard'
 import { Notice } from './Notice'
 import { RunProgress } from './RunProgress'
@@ -83,6 +84,7 @@ export function EpisodePage() {
             <p className="mt-1 max-w-prose text-chalk-dim">
               The gears suggest; you decide. Choices are kept with the episode and survive the next run.
             </p>
+            <DirectionPanel episode={n} />
             <div className="mt-6 grid gap-10 xl:grid-cols-3">
               <NotesPanel episode={n} />
               <PlanPanel episode={n} onChange={reloadAll} />

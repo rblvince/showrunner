@@ -4,9 +4,11 @@ export const STAGES: Record<string, { label: string; gear?: string }> = {
   script: { label: 'Script' },
   continuity: { label: 'Continuity', gear: 'Chekhov' },
   critique: { label: 'Critique', gear: 'Red Pen' },
+  direction: { label: 'Direction', gear: 'Regia' },
   'shot-plan': { label: 'Shot plan', gear: 'Shot Caller' },
   'voice-takes': { label: 'Voice takes', gear: 'Take Two' },
   render: { label: 'Render', gear: 'Puntata' },
+  qc: { label: 'QC', gear: 'Backlot' },
 }
 
 export const STAGE_ORDER = Object.keys(STAGES)

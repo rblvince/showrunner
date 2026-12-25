@@ -39,7 +39,7 @@ describe('Board', () => {
     expect(await screen.findByRole('button', { name: 'Running…' })).toBeDisabled()
     expect(screen.getByText('Running the chain on episode 2.')).toBeInTheDocument()
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
-    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ gate: true, judge: false, voices: false })
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ gate: true, judge: false, voices: false, qc: false })
   })
 
   it('reports a refused run', async () => {

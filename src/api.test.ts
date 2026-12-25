@@ -15,7 +15,7 @@ describe('api', () => {
 
   it("passes on Backlot's own error detail", async () => {
     fakeBacklot({ 'POST /episodes/2/runs': new Response(JSON.stringify({ detail: 'a run is in progress' }), { status: 409 }) })
-    await expect(api.startRun(2, { gate: true, judge: false, voices: false })).rejects.toMatchObject({
+    await expect(api.startRun(2, { gate: true, judge: false, voices: false, qc: false })).rejects.toMatchObject({
       status: 409,
       message: 'a run is in progress',
     })
@@ -28,9 +28,9 @@ describe('api', () => {
 
   it('posts the run options as JSON', async () => {
     const fetchMock = fakeBacklot({ 'POST /episodes/2/runs': { episode: 2, run_id: 'x' } })
-    await api.startRun(2, { gate: false, judge: true, voices: false })
+    await api.startRun(2, { gate: false, judge: true, voices: false, qc: false })
     const [, init] = fetchMock.mock.calls[0]
-    expect(JSON.parse(String(init?.body))).toEqual({ gate: false, judge: true, voices: false })
+    expect(JSON.parse(String(init?.body))).toEqual({ gate: false, judge: true, voices: false, qc: false })
   })
 
   it('escapes report names and returns the text as written', async () => {

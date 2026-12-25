@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { Episode, NotesView, PlanView, RunSummary, Take } from '../types'
+import type { DirectionView, Episode, NotesView, PlanView, RunSummary, Take } from '../types'
 
 export const tuesday: Episode = {
   number: 2,
@@ -10,9 +10,11 @@ export const tuesday: Episode = {
     { stage: 'script', state: 'done', detail: 'copione.md' },
     { stage: 'continuity', state: 'failed', detail: '' },
     { stage: 'critique', state: 'done', detail: '' },
-    { stage: 'shot-plan', state: 'done', detail: '' },
+    { stage: 'direction', state: 'partial', detail: '3/18 shots locked' },
+    { stage: 'shot-plan', state: 'partial', detail: 'approved, 3/18 shots locked' },
     { stage: 'voice-takes', state: 'todo', detail: '' },
     { stage: 'render', state: 'partial', detail: '11/18 shots rendered' },
+    { stage: 'qc', state: 'failed', detail: 'held frames' },
   ],
 }
 
@@ -74,3 +76,12 @@ export const plan: PlanView = {
 export const takes: Take[] = [1, 2].map((n) => ({
   line: 'S01-B01', n, speed: n === 1 ? 0.9 : 1, seconds: 1.4, wav: `S01-B01_t${n}.wav`, fits: n === 1, picked: false,
 }))
+
+export const direction: DirectionView = {
+  found: true,
+  locked: 3,
+  total: 18,
+  qc: { run_id: '20261225-003838-157091', ok: false, video: 'EP-002_v004.mp4', detail: '', failed: ['held frames'] },
+}
+
+export const noDirection: DirectionView = { found: false, locked: 0, total: 0, qc: null }
