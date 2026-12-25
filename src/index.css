@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/standard.css';
+
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-board: #26323f;
+  --color-board-deep: #1c2631;
+  --color-rail: #34404d;
+  --color-chalk: #e4e9ec;
+  --color-chalk-dim: #9fadb9;
+  --color-ink: #22262b;
+  --color-ink-soft: #4b535c;
+  --color-paper-done: #bfdcb0;
+  --color-paper-partial: #f2d86b;
+  --color-paper-failed: #f0a49b;
+  --color-paper-skipped: #c9ccd0;
+  --color-paper-todo: #eef2f4;
+  --color-grease: #d23c2f;
+}
+
+@layer base {
+  html {
+    background: var(--color-board-deep);
+    color: var(--color-chalk);
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-paper-partial);
+    outline-offset: 2px;
+  }
+}
+
+@utility condensed {
+  font-stretch: 68%;
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgb(0 0 0 / 0.09) 6px 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

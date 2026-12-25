@@ -1,0 +1,71 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { fakeBacklot, run, tuesday } from '../test/backlot'
+import { EpisodePage } from './EpisodePage'
+
+const renderPage = (url = '/episodes/2') =>
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <Routes>
+        <Route path="/episodes/:n" element={<EpisodePage />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+const routes = {
+  '/episodes/2': tuesday,
+  '/episodes/2/runs': [run],
+  '/runs/active': null,
+  [`/episodes/2/runs/${run.run_id}/reports/critique.json`]: '{"scenes":2,"findings":[]}',
+}
+
+describe('EpisodePage', () => {
+  it('lists past runs with what each stage did', async () => {
+    fakeBacklot(routes)
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Episode 2: Tuesday' })).toBeInTheDocument()
+    expect(await screen.findByText('25 Dec 2026, 00:38')).toBeInTheDocument()
+    expect(screen.getByText('Continuity: failed (exit 1)')).toBeInTheDocument()
+    expect(screen.getByText('Stopped short')).toBeInTheDocument()
+  })
+
+  it('opens a report, indented when it is JSON', async () => {
+    fakeBacklot(routes)
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'critique.json' }))
+    const report = await screen.findByRole('region', { name: 'Report critique.json' })
+    expect(report.querySelector('pre')?.textContent).toBe('{\n  "scenes": 2,\n  "findings": []\n}')
+    expect(screen.getByRole('button', { name: 'critique.json' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('opens the report named in the address', async () => {
+    fakeBacklot(routes)
+    renderPage(`/episodes/2?run=${run.run_id}&report=critique.json`)
+    expect(await screen.findByRole('region', { name: 'Report critique.json' })).toBeInTheDocument()
+  })
+
+  it('runs with the options chosen', async () => {
+    const fetchMock = fakeBacklot({ ...routes, 'POST /episodes/2/runs': { episode: 2, run_id: 'r2' } })
+    renderPage()
+    await userEvent.click(await screen.findByLabelText(/Stop at continuity errors/))
+    await userEvent.click(screen.getByLabelText(/Ask Red Pen's judge/))
+    const form = screen.getByRole('group', { name: 'Run the chain' }).closest('form')!
+    await userEvent.click(form.querySelector('button[type=submit]')!)
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ gate: false, judge: true, voices: false })
+  })
+
+  it('says so when the episode does not exist', async () => {
+    fakeBacklot({ '/runs/active': null })
+    renderPage('/episodes/9')
+    expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent('no route GET /episodes/9')
+  })
+
+  it('invites a first run when there is none', async () => {
+    fakeBacklot({ ...routes, '/episodes/2/runs': [] })
+    renderPage()
+    expect(await screen.findByText(/No runs yet/)).toBeInTheDocument()
+  })
+})
