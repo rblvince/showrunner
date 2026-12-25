@@ -6,10 +6,13 @@ import { useActiveRun } from '../useActiveRun'
 import { useResource } from '../useResource'
 import { HeaderBoard } from './HeaderBoard'
 import { Notice } from './Notice'
+import { NotesPanel } from './NotesPanel'
+import { PlanPanel } from './PlanPanel'
 import { ReportView } from './ReportView'
 import { RunForm } from './RunForm'
 import { RunHistory } from './RunHistory'
 import { Strip } from './Strip'
+import { TakesPanel } from './TakesPanel'
 
 export function EpisodePage() {
   const n = Number(useParams().n)
@@ -68,6 +71,23 @@ export function EpisodePage() {
               )}
             </div>
           </div>
+          <section
+            key={episode.data.latest_run ?? 'none'}
+            aria-labelledby="calls-heading"
+            className="mt-12 border-t border-rail pt-8"
+          >
+            <h2 id="calls-heading" className="condensed text-2xl font-bold">
+              Your calls
+            </h2>
+            <p className="mt-1 max-w-prose text-chalk-dim">
+              The gears suggest; you decide. Choices are kept with the episode and survive the next run.
+            </p>
+            <div className="mt-6 grid gap-10 xl:grid-cols-3">
+              <NotesPanel episode={n} />
+              <PlanPanel episode={n} onChange={reloadAll} />
+              <TakesPanel episode={n} busy={active !== null} onChange={reloadAll} />
+            </div>
+          </section>
         </>
       )}
     </main>

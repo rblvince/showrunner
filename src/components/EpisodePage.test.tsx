@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { fakeBacklot, run, tuesday } from '../test/backlot'
+import { fakeBacklot, notes, plan, run, takes, tuesday } from '../test/backlot'
 import { EpisodePage } from './EpisodePage'
 
 const renderPage = (url = '/episodes/2') =>
@@ -18,6 +18,9 @@ const routes = {
   '/episodes/2': tuesday,
   '/episodes/2/runs': [run],
   '/runs/active': null,
+  '/episodes/2/notes': notes,
+  '/episodes/2/plan': plan,
+  '/episodes/2/takes': takes,
   [`/episodes/2/runs/${run.run_id}/reports/critique.json`]: '{"scenes":2,"findings":[]}',
 }
 
@@ -55,6 +58,23 @@ describe('EpisodePage', () => {
     await userEvent.click(form.querySelector('button[type=submit]')!)
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ gate: false, judge: true, voices: false })
+  })
+
+  it('approving the shot plan moves the strip on', async () => {
+    let approved = false
+    const done = { ...tuesday, stages: tuesday.stages.map((s) => (s.stage === 'shot-plan' ? { ...s, detail: 'approved' } : s)) }
+    fakeBacklot({
+      ...routes,
+      '/episodes/2': () => (approved ? done : tuesday),
+      'PUT /episodes/2/plan/approval': () => {
+        approved = true
+        return { ...plan, approved: true }
+      },
+    })
+    renderPage()
+    const calls = await screen.findByRole('region', { name: 'Your calls' })
+    await userEvent.click(await within(calls).findByRole('button', { name: 'Approve this plan' }))
+    expect(await screen.findByText('approved')).toBeInTheDocument()
   })
 
   it('says so when the episode does not exist', async () => {

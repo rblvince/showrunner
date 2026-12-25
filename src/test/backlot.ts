@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { Episode, RunSummary } from '../types'
+import type { Episode, NotesView, PlanView, RunSummary, Take } from '../types'
 
 export const tuesday: Episode = {
   number: 2,
@@ -52,3 +52,25 @@ export function fakeBacklot(routes: Record<string, Reply>) {
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
+
+export const notes: NotesView = {
+  run_id: '20261225-003838-157091',
+  notes: [
+    { key: 'a1', source: 'rules', scene: 1, label: 'cliche', quote: 'heart of gold', message: 'a stock phrase', decision: null },
+    { key: 'b2', source: 'judge', scene: 2, label: 'subtext: slop', quote: 'I am sad', message: 'says the feeling', decision: 'dismiss' },
+  ],
+}
+
+export const plan: PlanView = {
+  run_id: '20261225-003838-157091',
+  shots: [
+    { id: 'S01', route: 'codice', reasons: ['graphic card or phone screen'], planned_s: 2, built_s: 2 },
+    { id: 'S02', route: 'previz', reasons: [], planned_s: 3, built_s: null },
+  ],
+  drift: [{ shot: 'S02', kind: 'not-rendered', message: 'no render yet' }],
+  approved: false,
+}
+
+export const takes: Take[] = [1, 2].map((n) => ({
+  line: 'S01-B01', n, speed: n === 1 ? 0.9 : 1, seconds: 1.4, wav: `S01-B01_t${n}.wav`, fits: n === 1, picked: false,
+}))

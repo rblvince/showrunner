@@ -1,4 +1,4 @@
-import type { ActiveRun, Episode, RunOptions, RunSummary } from './types'
+import type { ActiveRun, Decision, Episode, NotesView, PlanView, RunOptions, RunSummary, Take } from './types'
 
 const BASE = '/api'
 export const OFFLINE = 'Backlot is not answering. Start it with `uv run backlot serve` in progetti/backlot.'
@@ -39,6 +39,11 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
   return (await request(path, init)).json() as Promise<T>
 }
 
+const send = <T>(method: string, path: string, body: unknown) =>
+  json<T>(path, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+
+export const takeUrl = (n: number, wav: string) => `${BASE}/episodes/${n}/takes/${encodeURIComponent(wav)}`
+
 export const api = {
   episodes: () => json<Episode[]>('/episodes'),
   episode: (n: number) => json<Episode>(`/episodes/${n}`),
@@ -46,10 +51,13 @@ export const api = {
   report: async (n: number, runId: string, name: string) =>
     (await request(`/episodes/${n}/runs/${runId}/reports/${encodeURIComponent(name)}`)).text(),
   active: () => json<ActiveRun | null>('/runs/active'),
-  startRun: (n: number, options: RunOptions) =>
-    json<ActiveRun>(`/episodes/${n}/runs`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(options),
-    }),
+  startRun: (n: number, options: RunOptions) => send<ActiveRun>('POST', `/episodes/${n}/runs`, options),
+  notes: (n: number) => json<NotesView>(`/episodes/${n}/notes`),
+  triage: (n: number, key: string, decision: Decision | null) =>
+    send<NotesView>('PUT', `/episodes/${n}/notes/${encodeURIComponent(key)}`, { decision }),
+  plan: (n: number) => json<PlanView>(`/episodes/${n}/plan`),
+  approvePlan: (n: number, approved: boolean) => send<PlanView>('PUT', `/episodes/${n}/plan/approval`, { approved }),
+  takes: (n: number) => json<Take[]>(`/episodes/${n}/takes`),
+  pickTake: (n: number, line: string, take: number) =>
+    send<Take[]>('POST', `/episodes/${n}/takes/${encodeURIComponent(line)}/pick`, { take }),
 }

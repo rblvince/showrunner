@@ -39,5 +39,5 @@ pnpm lint       # oxlint
 pnpm typecheck
 ```
 
-Status: v0.1, the board and the episode page. Next: triage of Red Pen notes, picking voice takes,
-approving the shot plan, live progress.
+Status: v0.2, the board, the episode page and your calls: keep or dismiss Red Pen's notes, approve the shot
+plan, pick voice takes. Next: live progress and a search across Cineteca and Moviola.
