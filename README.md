@@ -31,7 +31,7 @@ The episode page: run the chain, read what each gear wrote, then make your calls
 | Role | Technology |
 |---|---|
 | Frontend | React 19, TypeScript, Vite 8, Tailwind v4, React Router |
-| Backend | [Backlot](../backlot), a FastAPI service that runs the gears and streams progress over server-sent events |
+| Backend | [Backlot](https://github.com/rblvince/backlot), a FastAPI service that runs the gears and streams progress over server-sent events |
 | Gears | Chekhov (continuity), Red Pen (critique), Shot Caller (shot plan), Take Two (voice takes), Puntata (render) |
 | Archive | [Moviola](https://github.com/rblvince/moviola), scene search over a film archive with pgvector |
 | Serving | nginx behind Docker Compose |
